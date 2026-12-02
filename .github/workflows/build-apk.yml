@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Signed Android APK
 on: [push]
 jobs:
   build:
@@ -16,13 +16,23 @@ jobs:
         run: |
           npm install
           npx cap sync android
-      - name: Build Debug APK
+      - name: Generate Keystore & Build Release APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Upload APK
+          ./gradlew assembleRelease
+          
+          # Generate a valid release signing key
+          keytool -genkey -v -keystore ocra-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias ocra -storepass ocra1234 -keypass ocra1234 -dname "CN=Ocra, OU=Dev, O=Ocra, L=Nairobi, S=Nairobi, C=KE"
+          
+          # Locate Android build-tools (zipalign & apksigner)
+          BUILD_TOOLS=$(find $ANDROID_HOME/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          
+          # Align and sign the APK with V2/V3 signature
+          $BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks ocra-release.jks --ks-pass pass:ocra1234 --key-pass pass:ocra1234 --out Ocra-signed.apk app-aligned.apk
+      - name: Upload Signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Ocra-signed
+          path: android/Ocra-signed.apk
