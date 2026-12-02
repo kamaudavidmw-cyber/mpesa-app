@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">MyMpesaApp</string>
-    <string name="title_activity_main">MyMpesaApp</string>
+    <string name="app_name">Ocra</string>
+    <string name="title_activity_main">Ocra</string>
     <string name="package_name">com.example.mpesaapp</string>
     <string name="custom_url_scheme">com.example.mpesaapp</string>
 </resources>
